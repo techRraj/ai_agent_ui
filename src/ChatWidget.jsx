@@ -83,7 +83,16 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
   useEffect(() => {
     if (isOpen) setTimeout(() => inputRef.current?.focus(), 250);
   }, [isOpen]);
-
+/* Lock body scroll while chat is open */
+useEffect(() => {
+  if (isOpen) {
+    const original = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }
+}, [isOpen]);
   useEffect(() => {
     if (!isOpen) return;
     if (messages.length > 0) return;

@@ -35,6 +35,7 @@
   inset: 0;
   background: rgba(15, 23, 42, 0.5);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 95;
   animation: cwFadeIn 0.2s ease;
 }
@@ -44,28 +45,28 @@
   to { opacity: 1; }
 }
 
-/* ============ PANEL ============ */
+/* ============ PANEL — TRUE FIXED SIDEBAR ============ */
 .cw-panel {
   position: fixed;
-  bottom: 0;
+  top: 0;
   right: 0;
+  bottom: 0;
   width: 100%;
   max-width: 420px;
-  height: 100%;
-  max-height: 680px;
+  height: 100vh;
+  height: 100dvh; /* dynamic viewport height (mobile keyboards) */
   background: white;
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.3);
+  box-shadow: -20px 0 60px -15px rgba(0, 0, 0, 0.25);
   z-index: 100;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: cwSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cwSlideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes cwSlideIn {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes cwSlideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
 
 /* ============ HEADER ============ */
@@ -163,10 +164,13 @@
 
 .cw-close:hover { background: rgba(255, 255, 255, 0.2); }
 
-/* ============ MESSAGES ============ */
+/* ============ MESSAGES — FIXED SCROLLING ============ */
 .cw-messages {
   flex: 1;
+  min-height: 0;              /* CRITICAL: enables flex scroll */
   overflow-y: auto;
+  overscroll-behavior: contain; /* prevents scroll chaining to body */
+  -webkit-overflow-scrolling: touch; /* smooth iOS scroll */
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -259,6 +263,7 @@
   display: flex;
   gap: 0.5rem;
   padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom)); /* iPhone safe area */
   background: white;
   border-top: 1px solid #e2e8f0;
   flex-shrink: 0;
@@ -275,6 +280,7 @@
   background: #f8fafc;
   transition: border-color 0.15s, background 0.15s;
   color: #0f172a;
+  min-width: 0;
 }
 
 .cw-input:focus {
@@ -327,11 +333,7 @@
 
 /* ============ RESPONSIVE ============ */
 @media (max-width: 640px) {
-  .cw-panel {
-    max-width: 100%;
-    border-radius: 0;
-    max-height: 100%;
-  }
+  .cw-panel { max-width: 100%; }
   .cw-fab { bottom: 16px; right: 16px; width: 56px; height: 56px; }
   .cw-msg { max-width: 90%; }
 }
@@ -340,3 +342,4 @@
 .cw-messages::-webkit-scrollbar { width: 6px; }
 .cw-messages::-webkit-scrollbar-track { background: transparent; }
 .cw-messages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.cw-messages::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
