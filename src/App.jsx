@@ -1,619 +1,400 @@
-
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
+import ChatWidget from './ChatWidget';
 import './App.css';
 
-const WELCOME_MESSAGES = {
-  eng: "👋 Hello! I'm Rajkumar, your AI assistant. How can I help you today?",
-  hin: '👋 नमस्ते! मैं राजकुमार हूँ, आपका AI असिस्टेंट। मैं आपकी कैसे मदद कर सकता हूँ?',
-  'hin-eng': '👋 Namaste! Main Rajkumar hu, aapka AI assistant. 😊 Kaise help kar sakta hu?',
+const BUSINESS = {
+  name: import.meta.env.VITE_BUSINESS_NAME || 'Rajkumar Constructions',
+  owner: import.meta.env.VITE_OWNER_NAME || 'Rajkumar Chourasiya',
+  city: 'Indore, MP',
+  phone: '+91 98765 43210',
+  email: 'hello@rajkumarconstructs.com',
+  tagline: 'Building Dreams, Crafting Spaces',
+  description:
+    'Premier construction & interior design firm delivering quality residential and commercial projects across Indore since 2010.',
 };
 
-const getWelcome = (lang) => WELCOME_MESSAGES[lang] || WELCOME_MESSAGES['hin-eng'];
-
-const PLACEHOLDERS = {
-  eng: 'Type your message...',
-  hin: 'अपना संदेश लिखें...',
-  'hin-eng': 'Apna message type karein...',
-};
-
-const HINTS = {
-  eng: 'Press Enter ↵ to send',
-  hin: 'भेजने के लिए Enter ↵ दबाएं',
-  'hin-eng': 'Send karne ke liye Enter ↵ dabayein',
-};
-
-const LANGUAGE_OPTIONS = [
-  { value: 'hin-eng', label: '🇮🇳 Hinglish', emoji: '🗣️' },
-  { value: 'eng', label: '🇬🇧 English', emoji: '🅰️' },
-  { value: 'hin', label: '🇮🇳 हिंदी', emoji: 'अ' },
+const NAV = [
+  { href: '#services', label: 'Services' },
+  { href: '#why-us', label: 'Why Us' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#process', label: 'Process' },
+  { href: '#contact', label: 'Contact' },
 ];
 
-function App() {
-  const [serverStatus, setServerStatus] = useState('checking');
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [sessionId, setSessionId] = useState(null);
-  const [typingIndicator, setTypingIndicator] = useState(false);
-  const [showLeads, setShowLeads] = useState(false);
-  const [recentLeads, setRecentLeads] = useState([]);
-  const [leadsError, setLeadsError] = useState(null);
-  const [theme, setTheme] = useState('light');
-  const [wakeProgress, setWakeProgress] = useState(0);
-  const [connectionError, setConnectionError] = useState(null);
-  const [preferredLanguage, setPreferredLanguage] = useState('hin-eng');
+const STATS = [
+  { value: '500+', label: 'Projects Delivered' },
+  { value: '15+', label: 'Years Experience' },
+  { value: '200+', label: 'Happy Clients' },
+  { value: '4.9★', label: 'Client Rating' },
+];
 
-  const messagesEndRef = useRef(null);
-  const inputRef = useRef(null);
-  const keepAliveInterval = useRef(null);
-  const wakeCheckInterval = useRef(null);
+const SERVICES = [
+  {
+    icon: '🏠',
+    title: 'Residential Construction',
+    desc: 'Custom homes, villas, duplexes and apartments built with precision and quality.',
+  },
+  {
+    icon: '🏢',
+    title: 'Commercial Projects',
+    desc: 'Offices, showrooms and retail spaces designed for impact and functionality.',
+  },
+  {
+    icon: '🎨',
+    title: 'Interior Design',
+    desc: 'Modern, functional interiors that reflect your personality and lifestyle.',
+  },
+  {
+    icon: '🔨',
+    title: 'Renovation & Remodeling',
+    desc: 'Transform your existing space with expert renovation and remodeling services.',
+  },
+];
 
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-  const WAKE_TOKEN = import.meta.env.VITE_WAKE_TOKEN || 'change-me';
+const WHY_US = [
+  { title: 'Quality Materials', desc: 'Only trusted, premium materials for lasting results.' },
+  { title: 'On-Time Delivery', desc: 'Projects delivered on schedule, every time.' },
+  { title: 'Transparent Pricing', desc: 'No hidden costs. Clear quotes from day one.' },
+  { title: 'Expert Team', desc: 'Skilled architects, engineers and craftsmen.' },
+];
 
-  const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+const PROJECTS = [
+  { title: 'Sunrise Villa', location: 'Vijay Nagar, Indore', tag: 'Residential', theme: 'proj-a' },
+  { title: 'Palasia Plaza', location: 'Palasia, Indore', tag: 'Commercial', theme: 'proj-b' },
+  { title: 'Modern 3BHK Interior', location: 'Bicholi Mardana', tag: 'Interior', theme: 'proj-c' },
+  { title: 'Heritage Renovation', location: 'Old Palasia', tag: 'Renovation', theme: 'proj-d' },
+  { title: 'Skyline Apartments', location: 'Super Corridor', tag: 'Residential', theme: 'proj-e' },
+  { title: 'Cafe Bloom', location: 'AB Road, Indore', tag: 'Commercial', theme: 'proj-f' },
+];
+
+const PROCESS = [
+  { step: '01', title: 'Consult', desc: 'We listen to your vision, needs and budget.' },
+  { step: '02', title: 'Design', desc: 'Detailed plans, 3D views and material selection.' },
+  { step: '03', title: 'Build', desc: 'Skilled execution with regular progress updates.' },
+  { step: '04', title: 'Handover', desc: 'On-time delivery with post-handover support.' },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      'Rajkumar Constructions delivered our dream home ahead of schedule. Quality and communication were outstanding.',
+    name: 'Ankit Sharma',
+    role: 'Homeowner, Vijay Nagar',
+  },
+  {
+    quote:
+      'Our showroom renovation was handled professionally. The team understood our brand and delivered beyond expectations.',
+    name: 'Priya Verma',
+    role: 'Business Owner, Palasia',
+  },
+  {
+    quote:
+      'Transparent pricing and honest guidance from start to finish. Highly recommend for any construction project.',
+    name: 'Rohit Mehta',
+    role: 'Homeowner, Bicholi',
+  },
+];
+
+/* ================= COMPONENTS ================= */
+function Navbar({ onChat }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setOpen(false);
+    window.addEventListener('scroll', handler);
+    return () => window.removeEventListener('scroll', handler);
   }, []);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, typingIndicator, scrollToBottom]);
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    const savedLang = localStorage.getItem('preferredLanguage') || 'hin-eng';
-    setTheme(savedTheme);
-    setPreferredLanguage(savedLang);
-    document.documentElement.setAttribute('data-theme', savedTheme);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('preferredLanguage', preferredLanguage);
-  }, [preferredLanguage]);
-
-  const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-    localStorage.setItem('theme', next);
-    document.documentElement.setAttribute('data-theme', next);
-  };
-
-  /* ========== HEALTH + WAKE ========== */
-  const checkServerHealth = async () => {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      const response = await fetch(`${API_URL}/api/health`, {
-        method: 'GET',
-        headers: { 'Cache-Control': 'no-cache' },
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-      if (response.ok) {
-        if (serverStatus !== 'ready') setServerStatus('ready');
-        return true;
-      }
-    } catch {
-      /* ignore */
-    }
-    return false;
-  };
-
-  const sendKeepAlive = async () => {
-    if (serverStatus !== 'ready') return;
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      await fetch(`${API_URL}/api/keep-alive`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-    } catch {
-      if (serverStatus === 'ready') {
-        setServerStatus('checking');
-        wakeUpServer();
-      }
-    }
-  };
-
-  const triggerWakeUp = async () => {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      const r = await fetch(`${API_URL}/api/wake`, { method: 'GET', signal: controller.signal });
-      clearTimeout(timeout);
-      if (r.ok) return true;
-    } catch {
-      try {
-        const r = await fetch(`${API_URL}/api/trigger-wake?token=${WAKE_TOKEN}`, {
-          method: 'GET',
-        });
-        if (r.ok) return true;
-      } catch {
-        /* ignore */
-      }
-    }
-    return false;
-  };
-
-  const wakeUpServer = async () => {
-    setConnectionError(null);
-    setWakeProgress(0);
-
-    const maxRetries = 5;
-    const baseDelay = 3000;
-
-    for (let retries = 0; retries < maxRetries; retries++) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
-        const healthRes = await fetch(`${API_URL}/api/health`, {
-          method: 'GET',
-          headers: { 'Cache-Control': 'no-cache' },
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-
-        if (healthRes.ok) {
-          setServerStatus('ready');
-          setWakeProgress(100);
-          return true;
-        }
-      } catch {
-        if (retries === 0) {
-          setServerStatus('waking');
-          await triggerWakeUp();
-        }
-      }
-
-      if (retries < maxRetries - 1) {
-        setWakeProgress(((retries + 1) / maxRetries) * 100);
-        setConnectionError(`Wake attempt ${retries + 1}/${maxRetries}...`);
-        await new Promise((r) => setTimeout(r, baseDelay * 2 ** retries));
-      }
-    }
-
-    setServerStatus('error');
-    setConnectionError('Server wake failed after multiple attempts');
-    return false;
-  };
-
-  /* ========== LIFECYCLE ========== */
-  useEffect(() => {
-    wakeUpServer();
-    return () => {
-      if (keepAliveInterval.current) clearInterval(keepAliveInterval.current);
-      if (wakeCheckInterval.current) clearInterval(wakeCheckInterval.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (serverStatus !== 'ready') return;
-
-    keepAliveInterval.current = setInterval(sendKeepAlive, 10 * 60 * 1000);
-    wakeCheckInterval.current = setInterval(checkServerHealth, 5 * 60 * 1000);
-
-    return () => {
-      if (keepAliveInterval.current) clearInterval(keepAliveInterval.current);
-      if (wakeCheckInterval.current) clearInterval(wakeCheckInterval.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serverStatus]);
-
-  /* ========== SESSION INIT (also handles language change) ========== */
-  useEffect(() => {
-    if (serverStatus !== 'ready') return;
-
-    let cancelled = false;
-
-    const run = async () => {
-      // fresh UI state so language change is coherent on both sides
-      setMessages([
-        { sender: 'ai', text: getWelcome(preferredLanguage), timestamp: new Date().toISOString() },
-      ]);
-      setSessionId(null);
-      setConnectionError(null);
-
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
-        const response = await fetch(`${API_URL}/api/session/init`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ preferredLanguage }),
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-        const data = await response.json();
-        if (cancelled) return;
-        if (!response.ok) throw new Error(data.error || 'Session init failed');
-        setSessionId(data.sessionId);
-      } catch (e) {
-        if (!cancelled) {
-          console.error('Session init error:', e.message);
-          setConnectionError('Failed to start session');
-        }
-      }
-    };
-
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [serverStatus, preferredLanguage, API_URL]);
-
-  /* ========== SEND ========== */
-  const sendMessage = async () => {
-    if (!input.trim() || serverStatus !== 'ready' || loading || !sessionId) return;
-
-    const current = input.trim();
-    setMessages((prev) => [
-      ...prev,
-      { sender: 'user', text: current, timestamp: new Date().toISOString() },
-    ]);
-    setInput('');
-    setLoading(true);
-    setTypingIndicator(true);
-
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
-
-      const response = await fetch(`${API_URL}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: current, sessionId, preferredLanguage }),
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-      const data = await response.json();
-      setTypingIndicator(false);
-
-      if (response.ok) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: 'ai',
-            text: data.reply,
-            timestamp: new Date().toISOString(),
-            responseTime: data.responseTime,
-          },
-        ]);
-        if (data.sessionId) setSessionId(data.sessionId);
-      } else {
-        const map = {
-          401: '🔐 API key error. Please contact developer.',
-          402: '💳 Out of credits. Please contact developer.',
-          404: '🤖 Model not found. Please contact developer.',
-          429: '⏱️ Rate limit reached. Please wait a moment and try again.',
-          503: '😴 Server sleeping. Waking up... Please wait 30 seconds.',
-          504: '😴 Server timeout. Waking up... Please wait 30 seconds.',
-        };
-        const text =
-          map[response.status] || `❌ ${data.error || 'Something went wrong'}`;
-        setMessages((prev) => [
-          ...prev,
-          { sender: 'ai', text, timestamp: new Date().toISOString() },
-        ]);
-        if (response.status === 503 || response.status === 504) {
-          setServerStatus('waking');
-          wakeUpServer();
-        }
-      }
-    } catch (error) {
-      setTypingIndicator(false);
-      if (error.name === 'AbortError' || error.message.includes('Failed to fetch')) {
-        setServerStatus('waking');
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: 'ai',
-            text: '😴 Server so raha hai. Wake up kar raha hu... 30 sec wait karein.',
-            timestamp: new Date().toISOString(),
-          },
-        ]);
-        wakeUpServer();
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          { sender: 'ai', text: '❌ Connection error. Please check your internet.', timestamp: new Date().toISOString() },
-        ]);
-      }
-    } finally {
-      setLoading(false);
-      inputRef.current?.focus();
-    }
-  };
-
-  /* ========== LEADS ========== */
-  const loadRecentLeads = async () => {
-    setLeadsError(null);
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      const response = await fetch(`${API_URL}/api/leads/recent`, { signal: controller.signal });
-      clearTimeout(timeout);
-      const data = await response.json();
-      if (response.ok) {
-        setRecentLeads(data.leads || []);
-        setShowLeads(true);
-      } else {
-        setLeadsError(data.error || 'Could not load leads');
-        setRecentLeads([]);
-        setShowLeads(true);
-      }
-    } catch {
-      setLeadsError('Network error — could not load leads');
-      setRecentLeads([]);
-      setShowLeads(true);
-    }
-  };
-
-  const formatTime = (ts) =>
-    new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-
-  const manualWakeUp = () => {
-    setServerStatus('waking');
-    wakeUpServer();
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
-  };
-
-  /* ========== SCREENS ========== */
-  if (serverStatus === 'checking') {
-    return (
-      <div className="app">
-        <button onClick={toggleTheme} className="theme-toggle" aria-label="Toggle theme">
-          {theme === 'light' ? '🌙' : '☀️'}
-        </button>
-        <div className="loading-screen">
-          <div className="loader-wrapper">
-            <div className="loader">
-              <div className="loader-circle" />
-              <div className="loader-circle" />
-              <div className="loader-circle" />
-            </div>
-            <span className="loader-text">🤖</span>
-          </div>
-          <h2>AI Agent</h2>
-          <p className="status-text">Server check kar raha hu...</p>
-          <div className="progress-bar">
-            <div className="progress-fill" />
-          </div>
-          {connectionError && <p className="error-text small">{connectionError}</p>}
-        </div>
-      </div>
-    );
-  }
-
-  if (serverStatus === 'waking') {
-    return (
-      <div className="app">
-        <button onClick={toggleTheme} className="theme-toggle" aria-label="Toggle theme">
-          {theme === 'light' ? '🌙' : '☀️'}
-        </button>
-        <div className="loading-screen">
-          <div className="loader-wrapper pulse">
-            <span className="sleep-emoji">😴</span>
-          </div>
-          <h2>AI Agent Soya Hua Hai</h2>
-          <p className="status-text">Wake up ho raha hai... (30 sec max)</p>
-          <div className="coffee-message">
-            <span>☕</span>
-            <p>Chai piyo, main aa raha hu!</p>
-          </div>
-          <div className="progress-bar">
-            <div className="progress-fill waking" style={{ width: `${wakeProgress}%` }} />
-          </div>
-          {connectionError && <p className="error-text small">{connectionError}</p>}
-          <button onClick={manualWakeUp} className="retry-button-small">
-            🔄 Retry Wake
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (serverStatus === 'error') {
-    return (
-      <div className="app">
-        <button onClick={toggleTheme} className="theme-toggle" aria-label="Toggle theme">
-          {theme === 'light' ? '🌙' : '☀️'}
-        </button>
-        <div className="error-screen">
-          <div className="error-icon">
-            <span>🔌</span>
-            <div className="error-pulse" />
-          </div>
-          <h2>Connection Error</h2>
-          <p>Server connect nahi ho pa raha</p>
-          {connectionError && <p className="error-text">{connectionError}</p>}
-          <button onClick={manualWakeUp} className="retry-button">
-            <span>🔄</span> Retry Wake Up
-          </button>
-          <p className="small">Manual wake up try karein</p>
-        </div>
-      </div>
-    );
-  }
-
-  /* ========== MAIN ========== */
   return (
-    <div className="app">
-      <header className="app-header">
-        <div className="header-left">
-          <div className="logo-container">
-            <span className="logo" role="img" aria-label="AI Robot">
-              🤖
-            </span>
-            <span className="status-badge" aria-label="Server online" />
-          </div>
-          <h1>AI Agent</h1>
-        </div>
-        <div className="header-right">
-          <div className="language-selector">
-            <select
-              value={preferredLanguage}
-              onChange={(e) => setPreferredLanguage(e.target.value)}
-              className="lang-select"
-              aria-label="Select language"
-            >
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.emoji} {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            onClick={loadRecentLeads}
-            className="icon-button"
-            title="View Recent Leads"
-            aria-label="View leads"
-          >
-            📋
-          </button>
-          <button
-            onClick={toggleTheme}
-            className="icon-button"
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-          >
-            {theme === 'light' ? '🌙' : '☀️'}
-          </button>
-        </div>
-      </header>
-
-      <div className="keep-alive-indicator" title="Server is awake" aria-hidden="true">
-        <span className="alive-dot" />
-      </div>
-
-      {showLeads && (
-        <div className="modal-overlay" onClick={() => setShowLeads(false)} role="dialog" aria-modal="true">
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Recent Leads 📋</h3>
-              <button className="modal-close" onClick={() => setShowLeads(false)} aria-label="Close">
-                ×
-              </button>
-            </div>
-            <div className="modal-body">
-              {leadsError && <p className="error-text">{leadsError}</p>}
-              {!leadsError && recentLeads.length > 0 ? (
-                <div className="leads-grid" role="list">
-                  {recentLeads.map((lead, idx) => (
-                    <div key={idx} className="lead-card" role="listitem">
-                      <div className="lead-card-header">
-                        <strong>{lead.name}</strong>
-                        <span className="lead-time">{formatTime(lead.timestamp)}</span>
-                      </div>
-                      <div className="lead-details">
-                        <span className="lead-phone">📞 {lead.phone}</span>
-                        {lead.email !== 'Not provided' && (
-                          <span className="lead-email">✉️ {lead.email}</span>
-                        )}
-                        <span className="lead-interest">🏷️ {lead.interest}</span>
-                      </div>
-                      <p className="lead-message">{lead.message}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : !leadsError ? (
-                <div className="no-leads">
-                  <span role="img" aria-label="No messages">
-                    📭
-                  </span>
-                  <p>No leads yet</p>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="chat-container">
-        <div className="messages-container" role="log" aria-live="polite">
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={`message ${msg.sender}`}
-              style={{ animationDelay: `${index * 0.05}s` }}
-            >
-              <div className="message-bubble">
-                <div className="message-header">
-                  <span className="avatar" role="img" aria-label={msg.sender === 'user' ? 'You' : 'AI'}>
-                    {msg.sender === 'user' ? '👤' : '🤖'}
-                  </span>
-                  <span className="name">{msg.sender === 'user' ? 'You' : 'AI Agent'}</span>
-                  <span className="time">{formatTime(msg.timestamp)}</span>
-                </div>
-                <div className="message-content">
-                  {msg.text.split('\n').map((line, i) => (
-                    <p key={i}>{line}</p>
-                  ))}
-                </div>
-                {msg.responseTime && <span className="response-badge">{msg.responseTime}ms</span>}
-              </div>
-            </div>
+    <header className="nav">
+      <div className="nav-inner">
+        <a href="#top" className="nav-logo">
+          <span className="logo-icon">🏗️</span>
+          <span>{BUSINESS.name}</span>
+        </a>
+        <nav className={`nav-links ${open ? 'open' : ''}`}>
+          {NAV.map((l) => (
+            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
+              {l.label}
+            </a>
           ))}
-
-          {typingIndicator && (
-            <div className="message ai typing">
-              <div className="message-bubble">
-                <div className="message-header">
-                  <span className="avatar" role="img" aria-label="AI">
-                    🤖
-                  </span>
-                  <span className="name">AI Agent</span>
-                </div>
-                <div className="typing-indicator" aria-label="AI is typing">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        <div className="input-area">
-          <div className="input-container">
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={PLACEHOLDERS[preferredLanguage] || PLACEHOLDERS['hin-eng']}
-              disabled={loading || !sessionId}
-              className="chat-input"
-              aria-label="Type your message"
-              autoComplete="off"
-            />
-            <button
-              onClick={sendMessage}
-              disabled={loading || !input.trim() || !sessionId}
-              className="send-button"
-              aria-label="Send message"
-            >
-              {loading ? <div className="button-loader" aria-label="Loading" /> : <span>➤</span>}
-            </button>
-          </div>
-          <div className="input-hint">
-            <span>{HINTS[preferredLanguage] || HINTS['hin-eng']}</span>
-          </div>
-        </div>
+          <button className="btn btn-primary nav-cta" onClick={() => { setOpen(false); onChat(); }}>
+            Get Free Quote
+          </button>
+        </nav>
+        <button
+          className="nav-toggle"
+          onClick={() => setOpen((o) => !o)}
+          aria-label="Toggle menu"
+        >
+          {open ? '✕' : '☰'}
+        </button>
       </div>
-    </div>
+    </header>
   );
 }
 
-export default App;
+function Hero({ onChat }) {
+  return (
+    <section className="hero" id="top">
+      <div className="hero-inner">
+        <div className="hero-badge">
+          <span className="badge-dot" />
+          Serving Indore since 2010
+        </div>
+        <h1 className="hero-title">
+          {BUSINESS.tagline.split(',').map((part, i) => (
+            <span key={i} className="hero-line">
+              {part.trim()}
+              {i === 0 ? ',' : ''}
+            </span>
+          ))}
+        </h1>
+        <p className="hero-sub">{BUSINESS.description}</p>
+        <div className="hero-ctas">
+          <button className="btn btn-accent btn-lg" onClick={onChat}>
+            💬 Free Consultation
+          </button>
+          <a href="#projects" className="btn btn-outline btn-lg">
+            View Projects →
+          </a>
+        </div>
+        <div className="hero-stats">
+          {STATS.map((s) => (
+            <div key={s.label} className="stat">
+              <div className="stat-value">{s.value}</div>
+              <div className="stat-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Services() {
+  return (
+    <section className="section" id="services">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">What We Do</span>
+          <h2>End-to-End Construction Services</h2>
+          <p>From concept to completion — we handle every stage of your project.</p>
+        </div>
+        <div className="services-grid">
+          {SERVICES.map((s) => (
+            <div key={s.title} className="service-card">
+              <div className="service-icon">{s.icon}</div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WhyUs() {
+  return (
+    <section className="section section-dark" id="why-us">
+      <div className="container">
+        <div className="why-us-grid">
+          <div className="why-us-text">
+            <span className="eyebrow">Why Choose Us</span>
+            <h2>Trusted by 200+ Happy Clients</h2>
+            <p>
+              We combine craftsmanship, transparency and care — so your project is a
+              smooth, stress-free experience from first meeting to final handover.
+            </p>
+            <button className="btn btn-accent" onClick={() => window.__openChat?.()}>
+              Talk to Us →
+            </button>
+          </div>
+          <div className="why-us-list">
+            {WHY_US.map((w, i) => (
+              <div key={w.title} className="why-item">
+                <div className="why-check">✓</div>
+                <div>
+                  <h4>{w.title}</h4>
+                  <p>{w.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Projects() {
+  return (
+    <section className="section" id="projects">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Our Work</span>
+          <h2>Recent Projects</h2>
+          <p>A glimpse into spaces we've crafted for our clients.</p>
+        </div>
+        <div className="projects-grid">
+          {PROJECTS.map((p) => (
+            <div key={p.title} className="project-card">
+              <div className={`project-img ${p.theme}`}>
+                <span className="project-tag">{p.tag}</span>
+              </div>
+              <div className="project-body">
+                <h3>{p.title}</h3>
+                <p>📍 {p.location}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Process() {
+  return (
+    <section className="section section-soft" id="process">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">How It Works</span>
+          <h2>Our Simple 4-Step Process</h2>
+          <p>Transparent from day one — no surprises, no confusion.</p>
+        </div>
+        <div className="process-grid">
+          {PROCESS.map((p, i) => (
+            <div key={p.step} className="process-step">
+              <div className="process-num">{p.step}</div>
+              <h3>{p.title}</h3>
+              <p>{p.desc}</p>
+              {i < PROCESS.length - 1 && <div className="process-arrow">→</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Testimonials() {
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Testimonials</span>
+          <h2>What Our Clients Say</h2>
+        </div>
+        <div className="testi-grid">
+          {TESTIMONIALS.map((t) => (
+            <div key={t.name} className="testi-card">
+              <div className="testi-stars">★★★★★</div>
+              <p className="testi-quote">"{t.quote}"</p>
+              <div className="testi-author">
+                <div className="testi-avatar">{t.name.charAt(0)}</div>
+                <div>
+                  <div className="testi-name">{t.name}</div>
+                  <div className="testi-role">{t.role}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactCTA({ onChat }) {
+  return (
+    <section className="section cta-section" id="contact">
+      <div className="container">
+        <div className="cta-box">
+          <h2>Ready to Build Your Dream Project?</h2>
+          <p>Get a free consultation today. No obligation, just expert advice.</p>
+          <div className="cta-actions">
+            <button className="btn btn-accent btn-lg" onClick={onChat}>
+              💬 Start Free Consultation
+            </button>
+            <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`} className="btn btn-outline-light btn-lg">
+              📞 {BUSINESS.phone}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container footer-inner">
+        <div className="footer-brand">
+          <div className="nav-logo">
+            <span className="logo-icon">🏗️</span>
+            <span>{BUSINESS.name}</span>
+          </div>
+          <p>{BUSINESS.description}</p>
+        </div>
+        <div className="footer-col">
+          <h4>Services</h4>
+          {SERVICES.map((s) => (
+            <a key={s.title} href="#services">{s.title}</a>
+          ))}
+        </div>
+        <div className="footer-col">
+          <h4>Company</h4>
+          <a href="#why-us">About Us</a>
+          <a href="#projects">Projects</a>
+          <a href="#process">Process</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div className="footer-col">
+          <h4>Get in Touch</h4>
+          <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`}>📞 {BUSINESS.phone}</a>
+          <a href={`mailto:${BUSINESS.email}`}>✉️ {BUSINESS.email}</a>
+          <span>📍 {BUSINESS.city}</span>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <div className="container">
+          © {new Date().getFullYear()} {BUSINESS.name}. All rights reserved. Built by {BUSINESS.owner}.
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ================= APP ================= */
+export default function App() {
+  const [chatOpen, setChatOpen] = useState(false);
+
+  useEffect(() => {
+    window.__openChat = () => setChatOpen(true);
+    return () => { delete window.__openChat; };
+  }, []);
+
+  return (
+    <div className="site">
+      <Navbar onChat={() => setChatOpen(true)} />
+      <main>
+        <Hero onChat={() => setChatOpen(true)} />
+        <Services />
+        <WhyUs />
+        <Projects />
+        <Process />
+        <Testimonials />
+        <ContactCTA onChat={() => setChatOpen(true)} />
+      </main>
+      <Footer />
+      <ChatWidget
+        isOpen={chatOpen}
+        onClose={() => setChatOpen(false)}
+        businessName={BUSINESS.name}
+      />
+    </div>
+  );
+}
