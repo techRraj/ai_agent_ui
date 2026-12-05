@@ -1,17 +1,17 @@
 /**
- * 💬 Floating chat assistant — self-contained
- * Opens from any CTA via `isOpen` prop.
+ * 💬 Floating chat assistant — professional project consultant look.
+ * No robot icons. Clean SVG avatar. Amber FAB with chat bubble icon.
  */
 import { useState, useEffect, useRef } from 'react';
 import './ChatWidget.css';
 
 const WELCOME = {
   eng: (b) =>
-    `👋 Welcome to ${b}! I'm your project consultant. May I know what you're planning — new construction, interior, or renovation?`,
+    `Welcome to ${b}! I'm your project consultant. May I know what you're planning — new construction, interior, or renovation?`,
   hin: (b) =>
-    `👋 ${b} mein aapka swagat! Main aapka project consultant hu. Aap kya banwana chahte hain — naya ghar, interior, ya renovation?`,
+    `${b} mein aapka swagat! Main aapka project consultant hu. Aap kya banwana chahte hain — naya ghar, interior, ya renovation?`,
   'hin-eng': (b) =>
-    `👋 ${b} mein aapka swagat! Main aapka project consultant hu. Bataiye — naya construction, interior, ya renovation chahiye?`,
+    `${b} mein aapka swagat! Main aapka project consultant hu. Bataiye — naya construction, interior, ya renovation chahiye?`,
 };
 
 const PLACEHOLDERS = {
@@ -28,6 +28,33 @@ const LANGS = [
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+/* Clean SVG icons */
+const IconChatFAB = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+  </svg>
+);
+
+const IconSend = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const IconClose = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 6L6 18M6 6l12 12" />
+  </svg>
+);
+
+const IconBuildingMark = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 21h18" />
+    <path d="M5 21V7l7-4 7 4v14" />
+    <path d="M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
+  </svg>
+);
+
 export default function ChatWidget({ isOpen, onClose, businessName = 'our team' }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -40,7 +67,6 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
-  /* Load saved language */
   useEffect(() => {
     const saved = localStorage.getItem('chatLanguage') || 'hin-eng';
     setLanguage(saved);
@@ -50,17 +76,14 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
     localStorage.setItem('chatLanguage', language);
   }, [language]);
 
-  /* Scroll to bottom */
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, typing]);
 
-  /* Focus input when opened */
   useEffect(() => {
     if (isOpen) setTimeout(() => inputRef.current?.focus(), 250);
   }, [isOpen]);
 
-  /* Init session when opened for the first time */
   useEffect(() => {
     if (!isOpen) return;
     if (messages.length > 0) return;
@@ -85,7 +108,6 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  /* Reset greeting when language changes (only if no user msgs) */
   useEffect(() => {
     if (messages.length > 0 && messages.every((m) => m.sender === 'ai')) {
       setMessages([{ sender: 'ai', text: WELCOME[language](businessName), ts: Date.now() }]);
@@ -146,7 +168,7 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
   if (!isOpen) {
     return (
       <button className="cw-fab" onClick={() => window.__openChat?.()} aria-label="Open chat">
-        💬
+        <IconChatFAB />
       </button>
     );
   }
@@ -154,14 +176,16 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
   return (
     <>
       <div className="cw-overlay" onClick={onClose} />
-      <div className="cw-panel" role="dialog" aria-label="AI Consultation Chat">
+      <div className="cw-panel" role="dialog" aria-label="Project Consultation Chat">
         <header className="cw-header">
           <div className="cw-header-left">
-            <div className="cw-avatar">🤖</div>
+            <div className="cw-avatar">
+              <IconBuildingMark />
+            </div>
             <div>
               <div className="cw-title">{businessName}</div>
               <div className="cw-sub">
-                <span className="cw-dot" /> AI Consultant • Online
+                <span className="cw-dot" /> Project Consultant · Online
               </div>
             </div>
           </div>
@@ -179,7 +203,7 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
               ))}
             </select>
             <button className="cw-close" onClick={onClose} aria-label="Close chat">
-              ✕
+              <IconClose />
             </button>
           </div>
         </header>
@@ -228,7 +252,7 @@ export default function ChatWidget({ isOpen, onClose, businessName = 'our team' 
             disabled={loading || !input.trim() || !sessionId}
             aria-label="Send"
           >
-            {loading ? <span className="cw-spinner" /> : '➤'}
+            {loading ? <span className="cw-spinner" /> : <IconSend />}
           </button>
         </div>
       </div>

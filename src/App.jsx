@@ -2,15 +2,93 @@ import { useState, useEffect } from 'react';
 import ChatWidget from './ChatWidget';
 import './App.css';
 
+/* ==================== ICONS (inline SVG) ==================== */
+const IconHome = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 10.5L12 3l9 7.5" />
+    <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
+  </svg>
+);
+
+const IconBuilding = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="3" width="16" height="18" rx="1" />
+    <path d="M8 7h1M8 11h1M8 15h1M15 7h1M15 11h1M15 15h1M11 21v-3h2v3" />
+  </svg>
+);
+
+const IconPaint = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 3l7 7-4 4-7-7 4-4z" />
+    <path d="M10 7L3 14v7h7l7-7" />
+    <path d="M14 14l-4 4" />
+  </svg>
+);
+
+const IconHammer = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 3l7 7-3 3-2-2-8 8-2 2-4-4 2-2 8-8-2-2 4-2z" />
+  </svg>
+);
+
+const IconCheck = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12l4 4L20 5" />
+  </svg>
+);
+
+const IconPhone = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.37 1.9.72 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0122 16.92z" />
+  </svg>
+);
+
+const IconMail = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="M22 6l-10 7L2 6" />
+  </svg>
+);
+
+const IconMapPin = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+const IconArrowRight = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+const IconChat = ({ size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+  </svg>
+);
+
+const IconStar = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+  </svg>
+);
+
+/* ==================== DATA ==================== */
 const BUSINESS = {
   name: import.meta.env.VITE_BUSINESS_NAME || 'Rajkumar Constructions',
   owner: import.meta.env.VITE_OWNER_NAME || 'Rajkumar Chourasiya',
   city: 'Indore, MP',
+  address: '204, Sapphire Trade Centre, Vijay Nagar, Indore, MP 452010',
   phone: '+91 98765 43210',
   email: 'hello@rajkumarconstructs.com',
+  hours: 'Mon–Sat · 9:00 AM – 7:00 PM',
   tagline: 'Building Dreams, Crafting Spaces',
   description:
-    'Premier construction & interior design firm delivering quality residential and commercial projects across Indore since 2010.',
+    'Premier construction and interior design firm delivering quality residential and commercial projects across Indore since 2010.',
+  mapEmbed:
+    'https://www.google.com/maps?q=Vijay+Nagar+Indore+Madhya+Pradesh&output=embed',
 };
 
 const NAV = [
@@ -30,41 +108,78 @@ const STATS = [
 
 const SERVICES = [
   {
-    icon: '🏠',
+    Icon: IconHome,
     title: 'Residential Construction',
-    desc: 'Custom homes, villas, duplexes and apartments built with precision and quality.',
+    desc: 'Custom homes, villas, duplexes and apartments built with precision and lasting quality.',
   },
   {
-    icon: '🏢',
+    Icon: IconBuilding,
     title: 'Commercial Projects',
-    desc: 'Offices, showrooms and retail spaces designed for impact and functionality.',
+    desc: 'Offices, showrooms and retail spaces designed for impact and everyday functionality.',
   },
   {
-    icon: '🎨',
+    Icon: IconPaint,
     title: 'Interior Design',
     desc: 'Modern, functional interiors that reflect your personality and lifestyle.',
   },
   {
-    icon: '🔨',
+    Icon: IconHammer,
     title: 'Renovation & Remodeling',
-    desc: 'Transform your existing space with expert renovation and remodeling services.',
+    desc: 'Transform your existing space with expert renovation and structural remodeling.',
   },
 ];
 
 const WHY_US = [
-  { title: 'Quality Materials', desc: 'Only trusted, premium materials for lasting results.' },
-  { title: 'On-Time Delivery', desc: 'Projects delivered on schedule, every time.' },
-  { title: 'Transparent Pricing', desc: 'No hidden costs. Clear quotes from day one.' },
-  { title: 'Expert Team', desc: 'Skilled architects, engineers and craftsmen.' },
+  { title: 'Quality Materials', desc: 'Only trusted, premium-grade materials for lasting results.' },
+  { title: 'On-Time Delivery', desc: 'Projects delivered on schedule — every single time.' },
+  { title: 'Transparent Pricing', desc: 'No hidden costs. Clear, itemised quotes from day one.' },
+  { title: 'Expert Team', desc: 'Skilled architects, engineers and craftsmen on every project.' },
 ];
 
+/* Real Indore locations + real architecture photos */
 const PROJECTS = [
-  { title: 'Sunrise Villa', location: 'Vijay Nagar, Indore', tag: 'Residential', theme: 'proj-a' },
-  { title: 'Palasia Plaza', location: 'Palasia, Indore', tag: 'Commercial', theme: 'proj-b' },
-  { title: 'Modern 3BHK Interior', location: 'Bicholi Mardana', tag: 'Interior', theme: 'proj-c' },
-  { title: 'Heritage Renovation', location: 'Old Palasia', tag: 'Renovation', theme: 'proj-d' },
-  { title: 'Skyline Apartments', location: 'Super Corridor', tag: 'Residential', theme: 'proj-e' },
-  { title: 'Cafe Bloom', location: 'AB Road, Indore', tag: 'Commercial', theme: 'proj-f' },
+  {
+    title: 'Sunrise Villa',
+    location: 'Vijay Nagar, Indore',
+    tag: 'Residential',
+    image:
+      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Palasia Plaza',
+    location: 'Palasia, Indore',
+    tag: 'Commercial',
+    image:
+      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Modern 3BHK Interior',
+    location: 'Bicholi Mardana, Indore',
+    tag: 'Interior',
+    image:
+      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Heritage Renovation',
+    location: 'Old Palasia, Indore',
+    tag: 'Renovation',
+    image:
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Skyline Apartments',
+    location: 'Super Corridor, Indore',
+    tag: 'Residential',
+    image:
+      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    title: 'Cafe Bloom',
+    location: 'AB Road, Indore',
+    tag: 'Commercial',
+    image:
+      'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80',
+  },
 ];
 
 const PROCESS = [
@@ -77,7 +192,7 @@ const PROCESS = [
 const TESTIMONIALS = [
   {
     quote:
-      'Rajkumar Constructions delivered our dream home ahead of schedule. Quality and communication were outstanding.',
+      'Rajkumar Constructions delivered our dream home ahead of schedule. Quality and communication were outstanding throughout.',
     name: 'Ankit Sharma',
     role: 'Homeowner, Vijay Nagar',
   },
@@ -95,7 +210,10 @@ const TESTIMONIALS = [
   },
 ];
 
-/* ================= COMPONENTS ================= */
+const HERO_IMAGE =
+  'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2000&q=80';
+
+/* ==================== COMPONENTS ==================== */
 function Navbar({ onChat }) {
   const [open, setOpen] = useState(false);
 
@@ -109,7 +227,9 @@ function Navbar({ onChat }) {
     <header className="nav">
       <div className="nav-inner">
         <a href="#top" className="nav-logo">
-          <span className="logo-icon">🏗️</span>
+          <span className="logo-mark">
+            <IconHome size={20} />
+          </span>
           <span>{BUSINESS.name}</span>
         </a>
         <nav className={`nav-links ${open ? 'open' : ''}`}>
@@ -118,15 +238,17 @@ function Navbar({ onChat }) {
               {l.label}
             </a>
           ))}
-          <button className="btn btn-primary nav-cta" onClick={() => { setOpen(false); onChat(); }}>
+          <button
+            className="btn btn-primary nav-cta"
+            onClick={() => {
+              setOpen(false);
+              onChat();
+            }}
+          >
             Get Free Quote
           </button>
         </nav>
-        <button
-          className="nav-toggle"
-          onClick={() => setOpen((o) => !o)}
-          aria-label="Toggle menu"
-        >
+        <button className="nav-toggle" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu">
           {open ? '✕' : '☰'}
         </button>
       </div>
@@ -136,27 +258,30 @@ function Navbar({ onChat }) {
 
 function Hero({ onChat }) {
   return (
-    <section className="hero" id="top">
+    <section
+      className="hero"
+      id="top"
+      style={{ '--hero-img': `url(${HERO_IMAGE})` }}
+    >
+      <div className="hero-bg" />
       <div className="hero-inner">
         <div className="hero-badge">
           <span className="badge-dot" />
           Serving Indore since 2010
         </div>
         <h1 className="hero-title">
-          {BUSINESS.tagline.split(',').map((part, i) => (
-            <span key={i} className="hero-line">
-              {part.trim()}
-              {i === 0 ? ',' : ''}
-            </span>
-          ))}
+          <span className="hero-line">Building Dreams,</span>
+          <span className="hero-line">Crafting Spaces</span>
         </h1>
         <p className="hero-sub">{BUSINESS.description}</p>
         <div className="hero-ctas">
           <button className="btn btn-accent btn-lg" onClick={onChat}>
-            💬 Free Consultation
+            <IconChat size={18} />
+            Free Consultation
           </button>
           <a href="#projects" className="btn btn-outline btn-lg">
-            View Projects →
+            View Projects
+            <IconArrowRight size={18} />
           </a>
         </div>
         <div className="hero-stats">
@@ -182,11 +307,13 @@ function Services() {
           <p>From concept to completion — we handle every stage of your project.</p>
         </div>
         <div className="services-grid">
-          {SERVICES.map((s) => (
-            <div key={s.title} className="service-card">
-              <div className="service-icon">{s.icon}</div>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
+          {SERVICES.map(({ Icon, title, desc }) => (
+            <div key={title} className="service-card">
+              <div className="service-icon">
+                <Icon size={28} />
+              </div>
+              <h3>{title}</h3>
+              <p>{desc}</p>
             </div>
           ))}
         </div>
@@ -204,17 +331,20 @@ function WhyUs() {
             <span className="eyebrow">Why Choose Us</span>
             <h2>Trusted by 200+ Happy Clients</h2>
             <p>
-              We combine craftsmanship, transparency and care — so your project is a
-              smooth, stress-free experience from first meeting to final handover.
+              We combine craftsmanship, transparency and care — so your project is a smooth,
+              stress-free experience from first meeting to final handover.
             </p>
             <button className="btn btn-accent" onClick={() => window.__openChat?.()}>
-              Talk to Us →
+              Talk to Us
+              <IconArrowRight size={16} />
             </button>
           </div>
           <div className="why-us-list">
-            {WHY_US.map((w, i) => (
+            {WHY_US.map((w) => (
               <div key={w.title} className="why-item">
-                <div className="why-check">✓</div>
+                <div className="why-check">
+                  <IconCheck size={18} />
+                </div>
                 <div>
                   <h4>{w.title}</h4>
                   <p>{w.desc}</p>
@@ -235,19 +365,23 @@ function Projects() {
         <div className="section-head">
           <span className="eyebrow">Our Work</span>
           <h2>Recent Projects</h2>
-          <p>A glimpse into spaces we've crafted for our clients.</p>
+          <p>A glimpse into spaces we've crafted for our clients across Indore.</p>
         </div>
         <div className="projects-grid">
           {PROJECTS.map((p) => (
-            <div key={p.title} className="project-card">
-              <div className={`project-img ${p.theme}`}>
+            <article key={p.title} className="project-card">
+              <div className="project-img">
+                <img src={p.image} alt={p.title} loading="lazy" />
                 <span className="project-tag">{p.tag}</span>
               </div>
               <div className="project-body">
                 <h3>{p.title}</h3>
-                <p>📍 {p.location}</p>
+                <p className="project-loc">
+                  <IconMapPin size={14} />
+                  {p.location}
+                </p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
@@ -270,7 +404,11 @@ function Process() {
               <div className="process-num">{p.step}</div>
               <h3>{p.title}</h3>
               <p>{p.desc}</p>
-              {i < PROCESS.length - 1 && <div className="process-arrow">→</div>}
+              {i < PROCESS.length - 1 && (
+                <div className="process-arrow">
+                  <IconArrowRight size={20} />
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -290,7 +428,11 @@ function Testimonials() {
         <div className="testi-grid">
           {TESTIMONIALS.map((t) => (
             <div key={t.name} className="testi-card">
-              <div className="testi-stars">★★★★★</div>
+              <div className="testi-stars">
+                {[...Array(5)].map((_, i) => (
+                  <IconStar key={i} size={16} />
+                ))}
+              </div>
               <p className="testi-quote">"{t.quote}"</p>
               <div className="testi-author">
                 <div className="testi-avatar">{t.name.charAt(0)}</div>
@@ -307,19 +449,85 @@ function Testimonials() {
   );
 }
 
-function ContactCTA({ onChat }) {
+function Contact({ onChat }) {
   return (
-    <section className="section cta-section" id="contact">
+    <section className="section section-soft" id="contact">
       <div className="container">
-        <div className="cta-box">
-          <h2>Ready to Build Your Dream Project?</h2>
-          <p>Get a free consultation today. No obligation, just expert advice.</p>
-          <div className="cta-actions">
-            <button className="btn btn-accent btn-lg" onClick={onChat}>
-              💬 Start Free Consultation
+        <div className="section-head">
+          <span className="eyebrow">Visit Us</span>
+          <h2>Let's Build Something Together</h2>
+          <p>Drop by our office or start a free consultation online.</p>
+        </div>
+
+        <div className="contact-grid">
+          <div className="contact-map">
+            <iframe
+              title="Rajkumar Constructions — Vijay Nagar, Indore"
+              src={BUSINESS.mapEmbed}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+
+          <div className="contact-card">
+            <h3>Get in Touch</h3>
+            <ul className="contact-list">
+              <li>
+                <span className="contact-icon">
+                  <IconMapPin size={18} />
+                </span>
+                <div>
+                  <div className="contact-label">Office</div>
+                  <div className="contact-value">{BUSINESS.address}</div>
+                </div>
+              </li>
+              <li>
+                <span className="contact-icon">
+                  <IconPhone size={18} />
+                </span>
+                <div>
+                  <div className="contact-label">Phone</div>
+                  <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`} className="contact-value">
+                    {BUSINESS.phone}
+                  </a>
+                </div>
+              </li>
+              <li>
+                <span className="contact-icon">
+                  <IconMail size={18} />
+                </span>
+                <div>
+                  <div className="contact-label">Email</div>
+                  <a href={`mailto:${BUSINESS.email}`} className="contact-value">
+                    {BUSINESS.email}
+                  </a>
+                </div>
+              </li>
+              <li>
+                <span className="contact-icon">
+                  <IconCheck size={18} />
+                </span>
+                <div>
+                  <div className="contact-label">Working Hours</div>
+                  <div className="contact-value">{BUSINESS.hours}</div>
+                </div>
+              </li>
+            </ul>
+
+            <button className="btn btn-accent btn-block" onClick={onChat}>
+              <IconChat size={18} />
+              Start Free Consultation
             </button>
-            <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`} className="btn btn-outline-light btn-lg">
-              📞 {BUSINESS.phone}
+
+            <a
+              className="contact-directions"
+              href="https://www.google.com/maps/search/?api=1&query=Vijay+Nagar+Indore"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Get directions
+              <IconArrowRight size={14} />
             </a>
           </div>
         </div>
@@ -334,7 +542,9 @@ function Footer() {
       <div className="container footer-inner">
         <div className="footer-brand">
           <div className="nav-logo">
-            <span className="logo-icon">🏗️</span>
+            <span className="logo-mark">
+              <IconHome size={20} />
+            </span>
             <span>{BUSINESS.name}</span>
           </div>
           <p>{BUSINESS.description}</p>
@@ -342,7 +552,9 @@ function Footer() {
         <div className="footer-col">
           <h4>Services</h4>
           {SERVICES.map((s) => (
-            <a key={s.title} href="#services">{s.title}</a>
+            <a key={s.title} href="#services">
+              {s.title}
+            </a>
           ))}
         </div>
         <div className="footer-col">
@@ -354,9 +566,15 @@ function Footer() {
         </div>
         <div className="footer-col">
           <h4>Get in Touch</h4>
-          <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`}>📞 {BUSINESS.phone}</a>
-          <a href={`mailto:${BUSINESS.email}`}>✉️ {BUSINESS.email}</a>
-          <span>📍 {BUSINESS.city}</span>
+          <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`} className="footer-line">
+            <IconPhone size={14} /> {BUSINESS.phone}
+          </a>
+          <a href={`mailto:${BUSINESS.email}`} className="footer-line">
+            <IconMail size={14} /> {BUSINESS.email}
+          </a>
+          <span className="footer-line">
+            <IconMapPin size={14} /> {BUSINESS.address}
+          </span>
         </div>
       </div>
       <div className="footer-bottom">
@@ -368,13 +586,15 @@ function Footer() {
   );
 }
 
-/* ================= APP ================= */
+/* ==================== APP ==================== */
 export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
     window.__openChat = () => setChatOpen(true);
-    return () => { delete window.__openChat; };
+    return () => {
+      delete window.__openChat;
+    };
   }, []);
 
   return (
@@ -387,7 +607,7 @@ export default function App() {
         <Projects />
         <Process />
         <Testimonials />
-        <ContactCTA onChat={() => setChatOpen(true)} />
+        <Contact onChat={() => setChatOpen(true)} />
       </main>
       <Footer />
       <ChatWidget
